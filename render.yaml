@@ -1,0 +1,51 @@
+services:
+  # Target B: Free tier baseline (spins down after 15 min idle)
+  - type: web
+    name: llm-baseline-free
+    runtime: python
+    plan: free
+    region: oregon
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --threads 8 --timeout 60 --keep-alive 5
+    healthCheckPath: /health
+    envVars:
+      - key: GROQ_API_KEY
+        sync: false
+      - key: RENDER_REGION
+        value: oregon
+      - key: RENDER_PLAN
+        value: free
+
+  # Target C: Paid always-on Render instance in region close to Cloudflare India/APAC PoP (Singapore)
+  - type: web
+    name: llm-baseline-paid-singapore
+    runtime: python
+    plan: starter
+    region: singapore
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 2 --threads 8 --timeout 60 --keep-alive 5
+    healthCheckPath: /health
+    envVars:
+      - key: GROQ_API_KEY
+        sync: false
+      - key: RENDER_REGION
+        value: singapore
+      - key: RENDER_PLAN
+        value: starter-0.5c-512mb
+
+  # Target D: Paid always-on Render instance in second region (Virginia, US-East)
+  - type: web
+    name: llm-baseline-paid-virginia
+    runtime: python
+    plan: starter
+    region: virginia
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 2 --threads 8 --timeout 60 --keep-alive 5
+    healthCheckPath: /health
+    envVars:
+      - key: GROQ_API_KEY
+        sync: false
+      - key: RENDER_REGION
+        value: virginia
+      - key: RENDER_PLAN
+        value: starter-0.5c-512mb
